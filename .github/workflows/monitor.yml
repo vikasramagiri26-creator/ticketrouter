@@ -37,7 +37,7 @@ jobs:
 
       - name: Run Evidently monitoring
         env:
-          TICKETROUTER_API_URL: https://ticketrouter-backend.onrender.com/api/tickets
+          TICKETROUTER_API_URL: https://ticketrouter-backend-nbfg.onrender.com/api/tickets
         run: |
           python -m src.monitor
 
