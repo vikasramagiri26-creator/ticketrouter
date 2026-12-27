@@ -63,6 +63,16 @@ jobs:
           with open(files[-1]) as f:
               data = json.load(f)
 
+          if data.get("drift_evaluated") is False:
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+                  f.write("# TicketRouter Evidently Monitoring\n\n")
+                  f.write("**Status:** INSUFFICIENT DATA\n\n")
+                  f.write(f"- Reference records: {data['reference_records']}\n")
+                  f.write(f"- Current records: {data['current_records']}\n")
+                  f.write("- Drift evaluation: Skipped\n")
+                  f.write(f"- Reason: {data['message']}\n")
+              raise SystemExit(0)
+
           lines = [
               "# TicketRouter Evidently Monitoring",
               "",

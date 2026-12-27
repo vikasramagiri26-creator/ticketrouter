@@ -48,7 +48,9 @@ def fetch_production_tickets():
     tickets = response.json().get("tickets", [])
 
     if not tickets:
-        raise RuntimeError("No production tickets available.")
+        return pd.DataFrame(
+            columns=["subject", "description", "queue"]
+        )
 
     return pd.DataFrame([
         {
@@ -79,6 +81,35 @@ def run_monitoring():
     reference["queue"] = reference["queue"].astype(str)
 
     production_raw = fetch_production_tickets()
+
+    if len(production_raw) < 30:
+        output = {
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "status": "INSUFFICIENT DATA",
+            "reference_records": len(reference),
+            "current_records": len(production_raw),
+            "total_columns": 3,
+            "drifted_columns": None,
+            "drift_share": None,
+            "features": [],
+            "drift_evaluated": False,
+            "message": "At least 30 tickets are required for drift analysis."
+        }
+
+        timestamp = datetime.now(timezone.utc).strftime(
+            "%Y%m%d_%H%M%S"
+        )
+
+        json_path = (
+            f"{REPORT_DIR}/monitoring_status_{timestamp}.json"
+        )
+
+        with open(json_path, "w") as f:
+            json.dump(output, f, indent=2)
+
+        print(json.dumps(output, indent=2))
+        print(f"JSON report: {json_path}")
+        return output
 
     current = build_monitoring_features(production_raw)
 
